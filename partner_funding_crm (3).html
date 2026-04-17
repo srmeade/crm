@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partnership CRM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#F0EFE9;--border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --text:#1C1B18;--text2:#6B6A64;--text3:#9E9D97;
+  --accent:#1C5C3A;--accent-bg:#E8F2EC;--accent-text:#1C5C3A;
+  --amber-bg:#FDF3E3;--amber-text:#7A4F00;
+  --blue-bg:#E8F0FB;--blue-text:#1A3F7A;
+  --red-bg:#FBEBEB;--red-text:#7A1A1A;
+  --purple-bg:#F0ECFC;--purple-text:#3D1F8A;
+  --coral-bg:#FBF0EC;--coral-text:#7A2F1A;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+a{color:var(--accent);text-decoration:none;cursor:pointer}
+a:hover{text-decoration:underline}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:200px;flex-shrink:0;background:var(--surface);border-right:0.5px solid var(--border);padding:1.5rem 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:10}
+.sidebar-logo{padding:0 1.25rem 1.5rem;font-size:15px;font-weight:500;color:var(--text);letter-spacing:-0.3px}
+.sidebar-logo span{color:var(--accent)}
+.nav-item{padding:8px 1.25rem;font-size:13px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.15s;border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--accent);background:var(--accent-bg);border-left:2px solid var(--accent);font-weight:500}
+.nav-icon{width:16px;height:16px;opacity:0.7;flex-shrink:0}
+.nav-item.active .nav-icon{opacity:1}
+.sidebar-bottom{margin-top:auto;padding:1rem 1.25rem;border-top:0.5px solid var(--border)}
+.sync-indicator{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);margin-top:8px}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sync-dot.ok{background:#3B6D11}
+.sync-dot.busy{background:#7A4F00;animation:blink 1s infinite}
+.sync-dot.err{background:#7A1A1A}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.main{margin-left:200px;flex:1;padding:2rem;max-width:1200px}
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+.page-title{font-size:20px;font-weight:500;letter-spacing:-0.3px}
+.page-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:7px 14px;font-size:13px;border-radius:var(--radius);cursor:pointer;border:none;font-family:inherit;transition:all 0.15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:0.88}
+.btn-secondary{background:var(--surface);color:var(--text);border:0.5px solid var(--border2)}
+.btn-secondary:hover{background:var(--surface2)}
+.btn-ghost{background:none;color:var(--text2);border:0.5px solid var(--border);font-size:12px;padding:5px 10px}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:none;color:#7A1A1A;border:none;font-size:12px;padding:4px 8px;cursor:pointer;font-family:inherit}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.search-input{flex:1;min-width:180px;padding:7px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);font-family:inherit;color:var(--text)}
+.search-input:focus{outline:none;border-color:var(--accent)}
+.filter-select{padding:7px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);font-family:inherit;color:var(--text)}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px}
+.stat-value{font-size:24px;font-weight:500;letter-spacing:-0.5px}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.table-wrap{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;padding:9px 12px;color:var(--text3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.4px;border-bottom:0.5px solid var(--border);background:var(--surface2)}
+td{padding:10px 12px;border-bottom:0.5px solid var(--border);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2);cursor:pointer}
+.empty-row{text-align:center;padding:3rem;color:var(--text3);font-size:13px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-green{background:var(--accent-bg);color:var(--accent-text)}
+.b-amber{background:var(--amber-bg);color:var(--amber-text)}
+.b-blue{background:var(--blue-bg);color:var(--blue-text)}
+.b-red{background:var(--red-bg);color:var(--red-text)}
+.b-purple{background:var(--purple-bg);color:var(--purple-text)}
+.b-coral{background:var(--coral-bg);color:var(--coral-text)}
+.b-gray{background:var(--surface2);color:var(--text2)}
+.detail-back{display:flex;align-items:center;gap:6px;color:var(--text2);font-size:13px;cursor:pointer;margin-bottom:1.25rem;width:fit-content}
+.detail-back:hover{color:var(--text)}
+.detail-grid{display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start}
+.detail-main{display:flex;flex-direction:column;gap:1.25rem}
+.detail-side{display:flex;flex-direction:column;gap:1.25rem}
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;color:var(--text3);margin-bottom:0.875rem}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-row{margin-bottom:10px}
+.field-label{font-size:11px;color:var(--text3);margin-bottom:2px}
+.field-value{font-size:13px;color:var(--text)}
+.detail-name{font-size:22px;font-weight:500;letter-spacing:-0.4px;margin-bottom:4px}
+.detail-sub{font-size:13px;color:var(--text2)}
+.note-item{padding:10px 0;border-bottom:0.5px solid var(--border)}
+.note-item:last-child{border-bottom:none}
+.note-meta{font-size:11px;color:var(--text3);margin-bottom:3px;font-family:'DM Mono',monospace}
+.note-text{font-size:13px;color:var(--text)}
+.note-add{display:flex;gap:8px;margin-top:10px}
+.note-add textarea{flex:1;padding:8px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;resize:none;height:60px;color:var(--text);background:var(--surface)}
+.note-add textarea:focus{outline:none;border-color:var(--accent)}
+.related-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.related-item:last-child{border-bottom:none}
+.related-name{color:var(--accent);cursor:pointer}
+.related-name:hover{text-decoration:underline}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-xl);border:0.5px solid var(--border);padding:1.75rem;width:min(600px,94vw);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-title{font-size:16px;font-weight:500;margin-bottom:1.25rem;letter-spacing:-0.2px}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.3px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 10px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;color:var(--text);background:var(--surface)}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--accent)}
+.form-row textarea{height:80px;resize:vertical}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:1.5rem;padding-top:1rem;border-top:0.5px solid var(--border)}
+.modal-actions-left{margin-right:auto}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.dash-list-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.dash-list-item:last-child{border-bottom:none}
+.deadline-soon{color:var(--amber-text);font-weight:500}
+.deadline-overdue{color:var(--red-text);font-weight:500}
+.setup-wrap{max-width:480px;margin:3rem auto}
+.setup-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-xl);padding:2rem;box-shadow:var(--shadow)}
+.setup-card h2{font-size:18px;font-weight:500;margin-bottom:.75rem;letter-spacing:-0.3px}
+.setup-card p{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:1.25rem}
+.setup-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem}
+.setup-step{display:flex;gap:10px;font-size:13px;color:var(--text2);line-height:1.5}
+.step-num{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.btn-google{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--surface);cursor:pointer;font-family:inherit;color:var(--text);transition:all 0.15s}
+.btn-google:hover{background:var(--surface2)}
+.btn-google:disabled{opacity:0.55;cursor:default}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--text);color:#fff;font-size:13px;padding:10px 16px;border-radius:var(--radius);z-index:300;opacity:0;transition:opacity 0.2s;pointer-events:none;font-family:'DM Sans',sans-serif}
+.toast.show{opacity:1}
+/* Import preview */
+.import-preview{margin-top:1rem;max-height:280px;overflow-y:auto;border:0.5px solid var(--border);border-radius:var(--radius);font-size:12px}
+.import-preview table{table-layout:auto}
+.import-preview th{font-size:11px}
+.import-preview td{white-space:nowrap;font-size:12px}
+.import-warn{background:var(--amber-bg);color:var(--amber-text);padding:8px 12px;border-radius:var(--radius);font-size:12px;margin-top:8px}
+.import-ok{background:var(--accent-bg);color:var(--accent-text);padding:8px 12px;border-radius:var(--radius);font-size:12px;margin-top:8px}
+.section-divider{border:none;border-top:0.5px solid var(--border);margin:1rem 0}
+@media(max-width:700px){
+  .sidebar{display:none}.main{margin-left:0;padding:1rem}
+  .detail-grid{grid-template-columns:1fr}.dash-grid{grid-template-columns:1fr}
+  .form-2col{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="sidebar-logo">Partnership<span>CRM</span></div>
+    <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>Dashboard
+    </div>
+    <div class="nav-item" onclick="showPage('partners')" id="nav-partners">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Partners
+    </div>
+    <div class="nav-item" onclick="showPage('contacts')" id="nav-contacts">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M1 13c0-2.8 2.2-5 5-5"/><circle cx="12" cy="8" r="2"/><path d="M9 14c0-1.7 1.3-3 3-3s3 1.3 3 3"/></svg>Contacts
+    </div>
+    <div class="nav-item" onclick="showPage('projects')" id="nav-projects">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="14" height="11" rx="1.5"/><path d="M5 3V1.5M11 3V1.5M1 7h14"/></svg>Projects
+    </div>
+    <div class="nav-item" onclick="showPage('funding')" id="nav-funding">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v7M5.5 6.5c0-1.1.9-2 2.5-2s2.5.9 2.5 2-1 1.5-2.5 2-2.5.9-2.5 2 .9 2 2.5 2 2.5-.9 2.5-2"/></svg>Funding
+    </div>
+    <div class="nav-item" onclick="showPage('team')" id="nav-team">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="2.5"/><circle cx="11" cy="5" r="2.5"/><path d="M0 13c0-2.2 2.2-4 5-4M16 13c0-2.2-2.2-4-5-4M5 13c0-2.2 1.3-4 3-4s3 1.8 3 4"/></svg>Team
+    </div>
+    <div class="sidebar-bottom">
+      <button class="btn-google" id="auth-btn" onclick="handleAuth()" style="width:100%;justify-content:center">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign in
+      </button>
+      <div class="sync-indicator"><span class="sync-dot" id="sync-dot"></span><span id="sync-label">Not connected</span></div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- Setup -->
+    <div id="page-setup" class="page active">
+      <div class="setup-wrap">
+        <div class="setup-card">
+          <h2>Set up Google Drive sync</h2>
+          <p>Your CRM data will be saved to <strong>crm_data.json</strong> in your Google Drive. Paste your Google OAuth Client ID below.</p>
+          <div class="setup-steps">
+            <div class="setup-step"><div class="step-num">1</div><div>Go to <strong>console.cloud.google.com</strong>, enable the Drive API, create an OAuth 2.0 Client ID for a Web Application</div></div>
+            <div class="setup-step"><div class="step-num">2</div><div>Add <strong>https://srmeade.github.io</strong> as an authorized JavaScript origin</div></div>
+            <div class="setup-step"><div class="step-num">3</div><div>Paste your Client ID below</div></div>
+          </div>
+          <div class="form-row"><label>Google OAuth Client ID</label><input id="client-id-input" placeholder="xxxxxxxxxx.apps.googleusercontent.com"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="saveClientId()">Save &amp; Connect</button>
+          <p style="font-size:11px;color:var(--text3);margin-top:12px;text-align:center">Client ID stored locally in your browser only.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header"><div class="page-title">Dashboard</div></div>
+      <div class="stats-row" id="dash-stats"></div>
+      <div class="dash-grid" id="dash-grid"></div>
+    </div>
+
+    <!-- Partners -->
+    <div id="page-partners" class="page">
+      <div class="page-header">
+        <div class="page-title">Partners</div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="downloadTemplate('partners')">↓ Template</button>
+          <button class="btn btn-ghost" onclick="triggerImport('partners')">↑ Import CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV('partners')">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openModal('partner',null)">+ Add partner</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" placeholder="Search partners..." oninput="listFilter.partners=this.value.toLowerCase();renderList('partners')">
+        <select class="filter-select" onchange="listFilter.partnerType=this.value;renderList('partners')">
+          <option value="">All types</option>
+          <option>Federal</option><option>State</option><option>Corporate</option><option>Private</option><option>Alumni - Individual</option><option>Alumni - Institutional</option><option>Other</option>
+        </select>
+        <select class="filter-select" onchange="listFilter.partnerStatus=this.value;renderList('partners')">
+          <option value="">All statuses</option><option>Active</option><option>Prospect</option><option>Inactive</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="partners-table"></div>
+    </div>
+    <div id="page-partner-detail" class="page">
+      <div class="detail-back" onclick="showPage('partners')">← Back to Partners</div>
+      <div id="partner-detail-content"></div>
+    </div>
+
+    <!-- Contacts -->
+    <div id="page-contacts" class="page">
+      <div class="page-header">
+        <div class="page-title">Contacts</div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="downloadTemplate('contacts')">↓ Template</button>
+          <button class="btn btn-ghost" onclick="triggerImport('contacts')">↑ Import CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV('contacts')">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openModal('contact',null)">+ Add contact</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" placeholder="Search contacts..." oninput="listFilter.contacts=this.value.toLowerCase();renderList('contacts')">
+        <select class="filter-select" id="contact-partner-filter" onchange="listFilter.contactPartner=this.value;renderList('contacts')">
+          <option value="">All partners</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="contacts-table"></div>
+    </div>
+    <div id="page-contact-detail" class="page">
+      <div class="detail-back" onclick="showPage('contacts')">← Back to Contacts</div>
+      <div id="contact-detail-content"></div>
+    </div>
+
+    <!-- Projects -->
+    <div id="page-projects" class="page">
+      <div class="page-header">
+        <div class="page-title">Projects</div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="downloadTemplate('projects')">↓ Template</button>
+          <button class="btn btn-ghost" onclick="triggerImport('projects')">↑ Import CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV('projects')">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openModal('project',null)">+ Add project</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" placeholder="Search projects..." oninput="listFilter.projects=this.value.toLowerCase();renderList('projects')">
+        <select class="filter-select" onchange="listFilter.projectStatus=this.value;renderList('projects')">
+          <option value="">All statuses</option><option>Planning</option><option>In Progress</option><option>Active</option><option>Complete</option><option>On Hold</option>
+        </select>
+        <select class="filter-select" onchange="listFilter.projectType=this.value;renderList('projects')">
+          <option value="">All types</option><option>Grant Application</option><option>New Build</option><option>Redevelopment</option><option>Other</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="projects-table"></div>
+    </div>
+    <div id="page-project-detail" class="page">
+      <div class="detail-back" onclick="showPage('projects')">← Back to Projects</div>
+      <div id="project-detail-content"></div>
+    </div>
+
+    <!-- Funding -->
+    <div id="page-funding" class="page">
+      <div class="page-header">
+        <div class="page-title">Funding Opportunities</div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="downloadTemplate('funding')">↓ Template</button>
+          <button class="btn btn-ghost" onclick="triggerImport('funding')">↑ Import CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV('funding')">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openModal('funding',null)">+ Add opportunity</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" placeholder="Search funding..." oninput="listFilter.funding=this.value.toLowerCase();renderList('funding')">
+        <select class="filter-select" onchange="listFilter.fundingStatus=this.value;renderList('funding')">
+          <option value="">All statuses</option><option>Active</option><option>Pending</option><option>Prospect</option><option>Closed</option>
+        </select>
+        <select class="filter-select" id="funding-partner-filter" onchange="listFilter.fundingPartner=this.value;renderList('funding')">
+          <option value="">All partners</option>
+        </select>
+      </div>
+      <div class="stats-row" id="funding-stats"></div>
+      <div class="table-wrap" id="funding-table"></div>
+    </div>
+
+    <!-- Team -->
+    <div id="page-team" class="page">
+      <div class="page-header">
+        <div class="page-title">Team</div>
+        <div class="page-actions">
+          <button class="btn btn-ghost" onclick="downloadTemplate('team')">↓ Template</button>
+          <button class="btn btn-ghost" onclick="triggerImport('team')">↑ Import CSV</button>
+          <button class="btn btn-ghost" onclick="exportCSV('team')">↓ Export CSV</button>
+          <button class="btn btn-primary" onclick="openModal('team',null)">+ Add member</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <input class="search-input" placeholder="Search team..." oninput="listFilter.team=this.value.toLowerCase();renderList('team')">
+      </div>
+      <div class="table-wrap" id="team-table"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+<!-- Hidden file input for import -->
+<input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="handleCSVFile(event)">
+<div class="toast" id="toast"></div>
+
+<script src="https://accounts.google.com/gsi/client" async onload="onGsiLoad()"></script>
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const db={partners:[],contacts:[],projects:[],funding:[],team:[],_nextId:1};
+function nextId(){return ++db._nextId;}
+const listFilter={};
+let currentPage='setup';
+let CLIENT_ID=localStorage.getItem('crm_client_id')||'';
+let pendingImportType=null;
+
+// ── Google Drive ───────────────────────────────────────────────────────────
+let tokenClient=null,accessToken=null,driveFileId=null,saveTimer=null,gsiReady=false;
+function onGsiLoad(){gsiReady=true;if(CLIENT_ID)initAuth();}
+function saveClientId(){const v=document.getElementById('client-id-input').value.trim();if(!v){toast('Enter a Client ID');return;}CLIENT_ID=v;localStorage.setItem('crm_client_id',v);if(gsiReady)initAuth();else toast('Google library loading, try again shortly');}
+function initAuth(){
+  if(!CLIENT_ID)return;
+  setSyncStatus('','Not signed in');
+  tokenClient=google.accounts.oauth2.initTokenClient({
+    client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',
+    callback:async(r)=>{
+      if(r.error){setSyncStatus('err','Auth failed');return;}
+      accessToken=r.access_token;
+      const btn=document.getElementById('auth-btn');
+      btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg> Connected';
+      btn.disabled=true;
+      setSyncStatus('busy','Loading...');
+      await loadOrCreate();
+      setSyncStatus('ok','Synced');
+      showPage('dashboard');
+    }
+  });
+  document.getElementById('page-setup').classList.remove('active');
+  document.getElementById('page-dashboard').classList.add('active');
+  currentPage='dashboard';updateNav();renderDashboard();
+}
+function handleAuth(){if(!CLIENT_ID){toast('Enter Client ID first');return;}if(tokenClient)tokenClient.requestAccessToken();}
+function setSyncStatus(s,l){document.getElementById('sync-dot').className='sync-dot'+(s?' '+s:'');document.getElementById('sync-label').textContent=l;}
+async function driveReq(url,opts={}){const r=await fetch(url,{...opts,headers:{Authorization:'Bearer '+accessToken,...(opts.headers||{})}});if(!r.ok)throw new Error('Drive '+r.status);return r;}
+async function loadOrCreate(){
+  try{
+    const r=await driveReq(`https://www.googleapis.com/drive/v3/files?q=name='crm_data.json'+and+trashed=false&fields=files(id)`);
+    const d=await r.json();
+    if(d.files&&d.files.length){driveFileId=d.files[0].id;const fr=await driveReq(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);const saved=await fr.json();Object.assign(db,saved);}
+    else{await saveDrive();}
+    renderAll();
+  }catch(e){setSyncStatus('err','Load failed');console.error(e);}
+}
+async function saveDrive(){
+  if(!accessToken)return;
+  setSyncStatus('busy','Saving...');
+  const body=JSON.stringify(db);
+  try{
+    if(driveFileId){await driveReq(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});}
+    else{const mr=await driveReq('https://www.googleapis.com/drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'crm_data.json'})});const mj=await mr.json();driveFileId=mj.id;await driveReq(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});}
+    setSyncStatus('ok','Synced');toast('Saved to Drive');
+  }catch(e){setSyncStatus('err','Save failed');toast('Save failed');}
+}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveDrive,900);}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  currentPage=p;updateNav();
+  if(p==='dashboard')renderDashboard();
+  else if(p==='partners')renderList('partners');
+  else if(p==='contacts'){populatePartnerFilter();renderList('contacts');}
+  else if(p==='projects')renderList('projects');
+  else if(p==='funding'){populateFundingFilter();renderFundingStats();renderList('funding');}
+  else if(p==='team')renderList('team');
+}
+function updateNav(){
+  ['dashboard','partners','contacts','projects','funding','team'].forEach(p=>{
+    const el=document.getElementById('nav-'+p);
+    if(el)el.classList.toggle('active',currentPage===p||currentPage===p+'-detail');
+  });
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────────
+function toast(msg,dur=2600){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);}
+function badge(s){const map={Active:'b-green',Prospect:'b-amber',Inactive:'b-gray',Pending:'b-amber','In Progress':'b-blue',Planning:'b-amber',Complete:'b-green','On Hold':'b-gray',Federal:'b-blue',State:'b-green',Corporate:'b-coral',Private:'b-purple','Alumni - Individual':'b-amber','Alumni - Institutional':'b-amber',Other:'b-gray','Grant Application':'b-blue','New Build':'b-green',Redevelopment:'b-coral',Closed:'b-gray'};return`<span class="badge ${map[s]||'b-gray'}">${s||''}</span>`;}
+function fmt(d){if(!d)return'';const days=Math.round((new Date(d)-new Date())/86400000);if(days<0)return`<span class="deadline-overdue">${d} (overdue)</span>`;if(days<30)return`<span class="deadline-soon">${d} (${days}d)</span>`;return d;}
+function partnerName(id){const p=db.partners.find(x=>x.id===id);return p?p.name:'—';}
+function contactName(id){const c=db.contacts.find(x=>x.id===id);return c?`${c.firstName} ${c.lastName}`:'—';}
+function teamName(id){const t=db.team.find(x=>x.id===id);return t?`${t.firstName} ${t.lastName}`:'—';}
+function nowStamp(){return new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});}
+function partnerOptions(sel=''){return db.partners.map(p=>`<option value="${p.id}" ${sel==p.id?'selected':''}>${p.name}</option>`).join('');}
+function contactOptions(sel=''){return db.contacts.map(c=>`<option value="${c.id}" ${sel==c.id?'selected':''}>${c.firstName} ${c.lastName}${c.partnerId?' ('+partnerName(c.partnerId)+')':''}</option>`).join('');}
+function teamOptions(selArr=[]){return db.team.map(t=>`<option value="${t.id}" ${selArr.includes(t.id)?'selected':''}>${t.firstName} ${t.lastName}</option>`).join('');}
+function projectOptions(sel='',excl=null){return db.projects.filter(p=>p.id!==excl).map(p=>`<option value="${p.id}" ${sel==p.id?'selected':''}>${p.name}</option>`).join('');}
+function populatePartnerFilter(){const sel=document.getElementById('contact-partner-filter');if(!sel)return;sel.innerHTML='<option value="">All partners</option>'+db.partners.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');}
+function populateFundingFilter(){const sel=document.getElementById('funding-partner-filter');if(!sel)return;sel.innerHTML='<option value="">All partners</option>'+db.partners.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');}
+function renderAll(){if(currentPage==='dashboard')renderDashboard();else if(currentPage==='partners')renderList('partners');else if(currentPage==='contacts')renderList('contacts');else if(currentPage==='projects')renderList('projects');else if(currentPage==='funding'){renderFundingStats();renderList('funding');}else if(currentPage==='team')renderList('team');}
+
+// ── CSV Export ─────────────────────────────────────────────────────────────
+const TEMPLATES={
+  partners:{cols:['name','type','status','website','otherDesc'],labels:['Name','Type','Status','Website','Description'],types:['Federal','State','Corporate','Private','Alumni - Individual','Alumni - Institutional','Other']},
+  contacts:{cols:['firstName','lastName','title','partnerName','email','phone','isPOC'],labels:['First Name','Last Name','Title','Partner Name','Email','Phone','Is Main POC (yes/no)']},
+  projects:{cols:['name','type','status','partnerName','extContactName','internalLeadName','dueDate','link','parentProjectName'],labels:['Name','Type','Status','Partner Name','External Contact Name','Internal Lead Name','Due Date (YYYY-MM-DD)','Link','Parent Project Name']},
+  funding:{cols:['name','partnerName','contactName','amount','deadline','status','linkedProjectName','notes'],labels:['Name','Partner Name','Contact Name','Amount','Deadline (YYYY-MM-DD)','Status','Linked Project Name','Notes']},
+  team:{cols:['firstName','lastName','title','email','phone'],labels:['First Name','Last Name','Title','Email','Phone']}
+};
+
+function toCSV(rows,cols){
+  const esc=v=>'"'+(String(v||'').replace(/"/g,'""'))+'"';
+  return[cols.join(','),...rows.map(r=>cols.map(c=>esc(r[c]||'')).join(','))].join('\n');
+}
+
+function exportCSV(type){
+  let rows=[];
+  if(type==='partners') rows=db.partners.map(r=>({...r}));
+  else if(type==='contacts') rows=db.contacts.map(r=>({...r,partnerName:partnerName(r.partnerId),isPOC:r.isPOC?'yes':'no'}));
+  else if(type==='projects') rows=db.projects.map(r=>({...r,partnerName:partnerName(r.partnerId),extContactName:contactName(r.extContactId),internalLeadName:teamName(r.internalLeadId),parentProjectName:r.parentId?(db.projects.find(p=>p.id===r.parentId)||{}).name||'':''}));
+  else if(type==='funding') rows=db.funding.map(r=>({...r,partnerName:partnerName(r.partnerId),contactName:contactName(r.contactId),linkedProjectName:r.projectId?(db.projects.find(p=>p.id===r.projectId)||{}).name||'':''}));
+  else if(type==='team') rows=db.team.map(r=>({...r}));
+  const t=TEMPLATES[type];
+  const csv=toCSV(rows,t.cols);
+  downloadBlob(csv,`${type}_export.csv`,'text/csv');
+}
+
+function downloadTemplate(type){
+  const t=TEMPLATES[type];
+  const csv=t.labels.join(',')+'\n';
+  downloadBlob(csv,`${type}_template.csv`,'text/csv');
+}
+
+function downloadBlob(content,filename,mime){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:mime}));a.download=filename;a.click();URL.revokeObjectURL(a.href);
+}
+
+// ── CSV Import ─────────────────────────────────────────────────────────────
+function triggerImport(type){pendingImportType=type;const fi=document.getElementById('csv-file-input');fi.value='';fi.click();}
+
+function handleCSVFile(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>parseAndPreviewCSV(ev.target.result,pendingImportType);
+  reader.readAsText(file);
+}
+
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/);
+  if(lines.length<2)return[];
+  const headers=lines[0].split(',').map(h=>h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=[];let cur='',inQ=false;
+    for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){inQ=!inQ;}else if(ch===','&&!inQ){vals.push(cur.trim());cur='';}else{cur+=ch;}}
+    vals.push(cur.trim());
+    const obj={};headers.forEach((h,i)=>obj[h]=vals[i]||'');
+    return obj;
+  });
+}
+
+function parseAndPreviewCSV(text,type){
+  const rows=parseCSV(text);
+  if(!rows.length){toast('CSV appears empty or invalid');return;}
+  const t=TEMPLATES[type];
+  // Map rows to records, resolving names to IDs
+  const mapped=rows.map(row=>{
+    const rec={};
+    if(type==='partners'){
+      rec.name=row['Name']||row['name']||'';
+      rec.type=row['Type']||row['type']||'Other';
+      rec.status=row['Status']||row['status']||'Active';
+      rec.website=row['Website']||row['website']||'';
+      rec.otherDesc=row['Description']||row['otherDesc']||'';
+      rec._warn=!rec.name?'Missing name':'';
+    } else if(type==='contacts'){
+      rec.firstName=row['First Name']||row['firstName']||'';
+      rec.lastName=row['Last Name']||row['lastName']||'';
+      rec.title=row['Title']||row['title']||'';
+      rec.email=row['Email']||row['email']||'';
+      rec.phone=row['Phone']||row['phone']||'';
+      rec.isPOC=(row['Is Main POC (yes/no)']||row['isPOC']||'').toLowerCase()==='yes';
+      const pname=row['Partner Name']||row['partnerName']||'';
+      const pm=db.partners.find(p=>p.name.toLowerCase()===pname.toLowerCase());
+      rec.partnerId=pm?pm.id:null;
+      rec._warn=!rec.firstName||!rec.lastName?'Missing name':(!pm&&pname?`Partner "${pname}" not found`:'');
+    } else if(type==='projects'){
+      rec.name=row['Name']||row['name']||'';
+      rec.type=row['Type']||row['type']||'Other';
+      rec.status=row['Status']||row['status']||'Planning';
+      rec.dueDate=row['Due Date (YYYY-MM-DD)']||row['dueDate']||'';
+      rec.link=row['Link']||row['link']||'';
+      const pname=row['Partner Name']||row['partnerName']||'';
+      const pm=db.partners.find(p=>p.name.toLowerCase()===pname.toLowerCase());
+      rec.partnerId=pm?pm.id:null;
+      const cname=row['External Contact Name']||row['extContactName']||'';
+      const cm=db.contacts.find(c=>(c.firstName+' '+c.lastName).toLowerCase()===cname.toLowerCase());
+      rec.extContactId=cm?cm.id:null;
+      const tname=row['Internal Lead Name']||row['internalLeadName']||'';
+      const tm=db.team.find(t=>(t.firstName+' '+t.lastName).toLowerCase()===tname.toLowerCase());
+      rec.internalLeadId=tm?tm.id:null;
+      const ppname=row['Parent Project Name']||row['parentProjectName']||'';
+      const pp=db.projects.find(p=>p.name.toLowerCase()===ppname.toLowerCase());
+      rec.parentId=pp?pp.id:null;
+      const warns=[];
+      if(!rec.name)warns.push('Missing name');
+      if(pname&&!pm)warns.push(`Partner "${pname}" not found`);
+      if(cname&&!cm)warns.push(`Contact "${cname}" not found`);
+      if(tname&&!tm)warns.push(`Team member "${tname}" not found`);
+      rec._warn=warns.join('; ');
+    } else if(type==='funding'){
+      rec.name=row['Name']||row['name']||'';
+      rec.amount=parseFloat(row['Amount']||row['amount'])||0;
+      rec.deadline=row['Deadline (YYYY-MM-DD)']||row['deadline']||'';
+      rec.status=row['Status']||row['status']||'Prospect';
+      rec.notes=row['Notes']||row['notes']||'';
+      const pname=row['Partner Name']||row['partnerName']||'';
+      const pm=db.partners.find(p=>p.name.toLowerCase()===pname.toLowerCase());
+      rec.partnerId=pm?pm.id:null;
+      const cname=row['Contact Name']||row['contactName']||'';
+      const cm=db.contacts.find(c=>(c.firstName+' '+c.lastName).toLowerCase()===cname.toLowerCase());
+      rec.contactId=cm?cm.id:null;
+      const prname=row['Linked Project Name']||row['linkedProjectName']||'';
+      const prm=db.projects.find(p=>p.name.toLowerCase()===prname.toLowerCase());
+      rec.projectId=prm?prm.id:null;
+      const warns=[];
+      if(!rec.name)warns.push('Missing name');
+      if(pname&&!pm)warns.push(`Partner "${pname}" not found`);
+      rec._warn=warns.join('; ');
+    } else if(type==='team'){
+      rec.firstName=row['First Name']||row['firstName']||'';
+      rec.lastName=row['Last Name']||row['lastName']||'';
+      rec.title=row['Title']||row['title']||'';
+      rec.email=row['Email']||row['email']||'';
+      rec.phone=row['Phone']||row['phone']||'';
+      rec._warn=!rec.firstName||!rec.lastName?'Missing name':'';
+    }
+    return rec;
+  });
+
+  const hasWarns=mapped.some(r=>r._warn);
+  const cols=t.labels.slice(0,4);// preview first 4 cols
+  const previewHTML=`<div class="import-preview"><table>
+    <tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Status</th></tr>
+    ${mapped.slice(0,50).map(r=>`<tr>
+      ${t.cols.slice(0,4).map(c=>`<td>${r[c]||''}</td>`).join('')}
+      <td>${r._warn?`<span style="color:var(--amber-text)">${r._warn}</span>`:'<span style="color:var(--accent-text)">OK</span>'}</td>
+    </tr>`).join('')}
+    ${mapped.length>50?`<tr><td colspan="5" style="color:var(--text3);text-align:center">...and ${mapped.length-50} more rows</td></tr>`:''}
+  </table></div>`;
+
+  const mc=document.getElementById('modal-content');
+  const bg=document.getElementById('modal-bg');
+  bg.classList.add('open');
+  mc.innerHTML=`
+    <div class="modal-title">Import ${type} — preview</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:8px">${mapped.length} rows found. ${hasWarns?'Some rows have warnings (shown below). You can still import — unresolved links will be left blank.':''}</p>
+    ${hasWarns?`<div class="import-warn">Rows with warnings will still import, but unmatched partner/contact/team names will not be linked. Make sure those records exist first, or fix the names in your CSV and re-import.</div>`:`<div class="import-ok">All rows look good. Ready to import.</div>`}
+    ${previewHTML}
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="commitImport(${JSON.stringify(mapped).replace(/</g,'&lt;').replace(/>/g,'&gt;')})">Import ${mapped.length} records</button>
+    </div>`;
+  // Store mapped in window to avoid encoding issues
+  window._pendingImport={type,records:mapped};
+  mc.querySelector('.btn-primary').onclick=()=>commitImport();
+}
+
+function commitImport(){
+  const{type,records}=window._pendingImport;
+  const arr=type==='partner'||type==='partners'?db.partners:type==='contact'||type==='contacts'?db.contacts:type==='project'||type==='projects'?db.projects:type==='funding'?db.funding:db.team;
+  let added=0;
+  records.forEach(rec=>{
+    const clean={...rec};delete clean._warn;
+    clean.id=nextId();clean.notes=[];
+    arr.push(clean);added++;
+  });
+  closeModal();renderAll();scheduleSave();
+  toast(`Imported ${added} ${type} records`);
+  window._pendingImport=null;
+}
+
+// ── Dashboard ──────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const ap=db.projects.filter(p=>p.status==='In Progress'||p.status==='Active');
+  const af=db.funding.filter(f=>f.status==='Active').reduce((s,f)=>s+(f.amount||0),0);
+  const pip=db.funding.filter(f=>f.status==='Pending'||f.status==='Prospect').reduce((s,f)=>s+(f.amount||0),0);
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Partners</div><div class="stat-value">${db.partners.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Active projects</div><div class="stat-value">${ap.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Active funding</div><div class="stat-value">$${af.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Pipeline</div><div class="stat-value">$${pip.toLocaleString()}</div></div>`;
+  const upcoming=db.projects.filter(p=>p.dueDate&&p.status!=='Complete').sort((a,b)=>new Date(a.dueDate)-new Date(b.dueDate)).slice(0,6);
+  const fdl=db.funding.filter(f=>f.deadline&&f.status!=='Closed').sort((a,b)=>new Date(a.deadline)-new Date(b.deadline)).slice(0,5);
+  const notes=[...db.partners,...db.contacts,...db.projects].flatMap(r=>(r.notes||[]).map(n=>({...n,record:r.name||(r.firstName+' '+r.lastName)}))).sort((a,b)=>new Date(b.ts)-new Date(a.ts)).slice(0,5);
+  document.getElementById('dash-grid').innerHTML=`
+    <div class="card"><div class="card-title">Upcoming project deadlines</div>${upcoming.length?upcoming.map(p=>`<div class="dash-list-item"><span>${p.name}</span><span style="font-size:12px">${fmt(p.dueDate)}</span></div>`).join(''):'<div style="color:var(--text3);font-size:13px">No upcoming deadlines</div>'}</div>
+    <div class="card"><div class="card-title">Funding deadlines</div>${fdl.length?fdl.map(f=>`<div class="dash-list-item"><span>${f.name}</span><span style="font-size:12px">${fmt(f.deadline)}</span></div>`).join(''):'<div style="color:var(--text3);font-size:13px">No upcoming deadlines</div>'}</div>
+    <div class="card" style="grid-column:1/-1"><div class="card-title">Recent activity</div>${notes.length?notes.map(n=>`<div class="dash-list-item"><span><strong>${n.record}</strong> — ${n.text}</span><span style="font-size:11px;color:var(--text3);white-space:nowrap;margin-left:12px">${n.ts}</span></div>`).join(''):'<div style="color:var(--text3);font-size:13px">No activity yet</div>'}</div>`;
+}
+
+// ── Lists ──────────────────────────────────────────────────────────────────
+function renderList(type){
+  if(type==='partners')renderPartners();
+  else if(type==='contacts')renderContacts();
+  else if(type==='projects')renderProjects();
+  else if(type==='funding')renderFunding();
+  else if(type==='team')renderTeam();
+}
+function renderPartners(){
+  const ft=listFilter.partners||'',ftype=listFilter.partnerType||'',fst=listFilter.partnerStatus||'';
+  const data=db.partners.filter(r=>(!ft||r.name.toLowerCase().includes(ft))&&(!ftype||r.type===ftype)&&(!fst||r.status===fst));
+  document.getElementById('partners-table').innerHTML=`<table>
+    <colgroup><col style="width:28%"><col style="width:16%"><col style="width:14%"><col style="width:18%"><col style="width:14%"><col style="width:10%"></colgroup>
+    <tr><th>Name</th><th>Type</th><th>Status</th><th>Main contact</th><th>Active funding</th><th></th></tr>
+    ${data.length?data.map(r=>{
+      const poc=db.contacts.find(c=>c.partnerId===r.id&&c.isPOC);
+      const af=db.funding.filter(f=>f.partnerId===r.id&&f.status==='Active').reduce((s,f)=>s+(f.amount||0),0);
+      return`<tr onclick="showPartnerDetail(${r.id})"><td style="font-weight:500">${r.name}</td><td>${badge(r.type)}</td><td>${badge(r.status)}</td><td>${poc?poc.firstName+' '+poc.lastName:'—'}</td><td>${af?'$'+af.toLocaleString():'—'}</td><td style="text-align:right" onclick="event.stopPropagation()"><button class="btn btn-secondary btn-sm" onclick="openModal('partner',${r.id})">Edit</button></td></tr>`;
+    }).join(''):`<tr><td colspan="6"><div class="empty-row">No partners yet.</div></td></tr>`}
+  </table>`;
+}
+function renderContacts(){
+  const ft=listFilter.contacts||'',fp=listFilter.contactPartner||'';
+  const data=db.contacts.filter(r=>{const n=(r.firstName+' '+r.lastName).toLowerCase();return(!ft||n.includes(ft)||partnerName(r.partnerId).toLowerCase().includes(ft))&&(!fp||r.partnerId==fp);});
+  document.getElementById('contacts-table').innerHTML=`<table>
+    <colgroup><col style="width:22%"><col style="width:22%"><col style="width:20%"><col style="width:16%"><col style="width:10%"><col style="width:10%"></colgroup>
+    <tr><th>Name</th><th>Partner</th><th>Email</th><th>Phone</th><th>Main POC</th><th></th></tr>
+    ${data.length?data.map(r=>`<tr onclick="showContactDetail(${r.id})"><td style="font-weight:500">${r.firstName} ${r.lastName}${r.title?'<br><span style="font-size:11px;color:var(--text3)">'+r.title+'</span>':''}</td><td><a onclick="event.stopPropagation();showPartnerDetail(${r.partnerId})">${partnerName(r.partnerId)}</a></td><td>${r.email||'—'}</td><td>${r.phone||'—'}</td><td>${r.isPOC?badge('Active'):'—'}</td><td style="text-align:right" onclick="event.stopPropagation()"><button class="btn btn-secondary btn-sm" onclick="openModal('contact',${r.id})">Edit</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-row">No contacts yet.</div></td></tr>`}
+  </table>`;
+}
+function renderProjects(){
+  const ft=listFilter.projects||'',fs=listFilter.projectStatus||'',ftype=listFilter.projectType||'';
+  const data=db.projects.filter(r=>(!ft||r.name.toLowerCase().includes(ft)||partnerName(r.partnerId).toLowerCase().includes(ft))&&(!fs||r.status===fs)&&(!ftype||r.type===ftype));
+  document.getElementById('projects-table').innerHTML=`<table>
+    <colgroup><col style="width:24%"><col style="width:14%"><col style="width:12%"><col style="width:16%"><col style="width:14%"><col style="width:12%"><col style="width:8%"></colgroup>
+    <tr><th>Name</th><th>Type</th><th>Status</th><th>Partner</th><th>Due date</th><th>Internal lead</th><th></th></tr>
+    ${data.length?data.map(r=>`<tr onclick="showProjectDetail(${r.id})"><td style="font-weight:500">${r.name}</td><td>${badge(r.type)}</td><td>${badge(r.status)}</td><td>${partnerName(r.partnerId)}</td><td style="font-size:12px">${fmt(r.dueDate)||'—'}</td><td>${r.internalLeadId?teamName(r.internalLeadId):'—'}</td><td style="text-align:right" onclick="event.stopPropagation()"><button class="btn btn-secondary btn-sm" onclick="openModal('project',${r.id})">Edit</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty-row">No projects yet.</div></td></tr>`}
+  </table>`;
+}
+function renderFundingStats(){
+  const active=db.funding.filter(f=>f.status==='Active').reduce((s,f)=>s+(f.amount||0),0);
+  const pip=db.funding.filter(f=>f.status==='Pending'||f.status==='Prospect').reduce((s,f)=>s+(f.amount||0),0);
+  const byP={};db.funding.forEach(f=>{if(f.partnerId){const n=partnerName(f.partnerId);byP[n]=(byP[n]||0)+(f.amount||0);}});
+  const top=Object.entries(byP).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('funding-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Active funding</div><div class="stat-value">$${active.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Pipeline</div><div class="stat-value">$${pip.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Opportunities</div><div class="stat-value">${db.funding.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Top partner</div><div class="stat-value" style="font-size:15px">${top?top[0]:'—'}</div>${top?`<div class="stat-sub">$${top[1].toLocaleString()}</div>`:''}</div>`;
+}
+function renderFunding(){
+  const ft=listFilter.funding||'',fs=listFilter.fundingStatus||'',fp=listFilter.fundingPartner||'';
+  const data=db.funding.filter(r=>(!ft||r.name.toLowerCase().includes(ft)||partnerName(r.partnerId).toLowerCase().includes(ft))&&(!fs||r.status===fs)&&(!fp||r.partnerId==fp));
+  document.getElementById('funding-table').innerHTML=`<table>
+    <colgroup><col style="width:24%"><col style="width:18%"><col style="width:10%"><col style="width:12%"><col style="width:14%"><col style="width:14%"><col style="width:8%"></colgroup>
+    <tr><th>Name</th><th>Partner</th><th>Amount</th><th>Status</th><th>Deadline</th><th>Contact</th><th></th></tr>
+    ${data.length?data.map(r=>`<tr><td style="font-weight:500">${r.name}</td><td><a onclick="showPartnerDetail(${r.partnerId})">${partnerName(r.partnerId)}</a></td><td>${r.amount?'$'+r.amount.toLocaleString():'—'}</td><td>${badge(r.status)}</td><td style="font-size:12px">${fmt(r.deadline)||'—'}</td><td>${r.contactId?contactName(r.contactId):'—'}</td><td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openModal('funding',${r.id})">Edit</button></td></tr>`).join(''):`<tr><td colspan="7"><div class="empty-row">No funding opportunities yet.</div></td></tr>`}
+  </table>`;
+}
+function renderTeam(){
+  const ft=listFilter.team||'';
+  const data=db.team.filter(r=>(r.firstName+' '+r.lastName).toLowerCase().includes(ft));
+  const ap=id=>db.projects.filter(p=>(p.internalLeadId==id||(p.teamIds||[]).includes(id))&&p.status!=='Complete').length;
+  document.getElementById('team-table').innerHTML=`<table>
+    <colgroup><col style="width:22%"><col style="width:20%"><col style="width:22%"><col style="width:16%"><col style="width:12%"><col style="width:8%"></colgroup>
+    <tr><th>Name</th><th>Title</th><th>Email</th><th>Phone</th><th>Active projects</th><th></th></tr>
+    ${data.length?data.map(r=>`<tr><td style="font-weight:500">${r.firstName} ${r.lastName}</td><td>${r.title||'—'}</td><td>${r.email||'—'}</td><td>${r.phone||'—'}</td><td>${ap(r.id)}</td><td style="text-align:right"><button class="btn btn-secondary btn-sm" onclick="openModal('team',${r.id})">Edit</button></td></tr>`).join(''):`<tr><td colspan="6"><div class="empty-row">No team members yet.</div></td></tr>`}
+  </table>`;
+}
+
+// ── Detail pages ───────────────────────────────────────────────────────────
+function renderNotes(notes){if(!notes||!notes.length)return'<div style="color:var(--text3);font-size:13px;padding-bottom:8px">No notes yet.</div>';return notes.slice().reverse().map(n=>`<div class="note-item"><div class="note-meta">${n.ts}</div><div class="note-text">${n.text}</div></div>`).join('');}
+function addNote(type,id){const inp=document.getElementById(`${type}-note-input-${id}`);const text=(inp.value||'').trim();if(!text)return;const arr=type==='partner'?db.partners:type==='contact'?db.contacts:db.projects;const rec=arr.find(r=>r.id===id);if(!rec)return;if(!rec.notes)rec.notes=[];rec.notes.push({ts:nowStamp(),text});inp.value='';document.getElementById(`${type}-notes-${id}`).innerHTML=renderNotes(rec.notes);scheduleSave();}
+
+function showPartnerDetail(id){
+  const r=db.partners.find(x=>x.id===id);if(!r)return;
+  const contacts=db.contacts.filter(c=>c.partnerId===id);
+  const projects=db.projects.filter(p=>p.partnerId===id);
+  const funding=db.funding.filter(f=>f.partnerId===id);
+  const af=funding.filter(f=>f.status==='Active').reduce((s,f)=>s+(f.amount||0),0);
+  document.getElementById('partner-detail-content').innerHTML=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem">
+      <div><div class="detail-name">${r.name}</div><div class="detail-sub" style="display:flex;gap:6px;margin-top:4px">${badge(r.type)}${badge(r.status)}</div></div>
+      <button class="btn btn-secondary" onclick="openModal('partner',${id})">Edit partner</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-main">
+        <div class="card"><div class="card-title">Details</div><div class="field-grid">
+          <div class="field-row"><div class="field-label">Website</div><div class="field-value">${r.website?`<a href="${r.website}" target="_blank">${r.website}</a>`:'—'}</div></div>
+          <div class="field-row"><div class="field-label">Active funding</div><div class="field-value">${af?'$'+af.toLocaleString():'—'}</div></div>
+          ${r.otherDesc?`<div class="field-row" style="grid-column:1/-1"><div class="field-label">Description</div><div class="field-value">${r.otherDesc}</div></div>`:''}
+        </div></div>
+        <div class="card"><div class="card-title" style="display:flex;justify-content:space-between;align-items:center">Contacts <a style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0" onclick="openModal('contact',null,{partnerId:${id}})">+ Add</a></div>
+          ${contacts.length?contacts.map(c=>`<div class="related-item"><span class="related-name" onclick="showContactDetail(${c.id})">${c.firstName} ${c.lastName}${c.title?' · '+c.title:''}</span>${c.isPOC?badge('Active'):''}</div>`).join(''):'<div style="color:var(--text3);font-size:13px">No contacts yet.</div>'}
+        </div>
+        <div class="card"><div class="card-title" style="display:flex;justify-content:space-between;align-items:center">Projects <a style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0" onclick="openModal('project',null,{partnerId:${id}})">+ Add</a></div>
+          ${projects.length?projects.map(p=>`<div class="related-item"><span class="related-name" onclick="showProjectDetail(${p.id})">${p.name}</span>${badge(p.status)}</div>`).join(''):'<div style="color:var(--text3);font-size:13px">No projects yet.</div>'}
+        </div>
+        <div class="card"><div class="card-title" style="display:flex;justify-content:space-between;align-items:center">Funding <a style="font-size:11px;font-weight:400;text-transform:none;letter-spacing:0" onclick="openModal('funding',null,{partnerId:${id}})">+ Add</a></div>
+          ${funding.length?funding.map(f=>`<div class="related-item"><span>${f.name}</span><div style="display:flex;gap:6px;align-items:center">${badge(f.status)}${f.amount?'<span style="font-size:12px;color:var(--text2)">$'+f.amount.toLocaleString()+'</span>':''}</div></div>`).join(''):'<div style="color:var(--text3);font-size:13px">No funding yet.</div>'}
+        </div>
+      </div>
+      <div class="detail-side">
+        <div class="card"><div class="card-title">Notes</div>
+          <div id="partner-notes-${id}">${renderNotes(r.notes||[])}</div>
+          <div class="note-add"><textarea id="partner-note-input-${id}" placeholder="Add a note..."></textarea><button class="btn btn-primary" style="height:60px" onclick="addNote('partner',${id})">Add</button></div>
+        </div>
+      </div>
+    </div>`;
+  document.querySelector('#page-partner-detail .detail-back').onclick=()=>showPage('partners');
+  showPage('partner-detail');
+}
+
+function showContactDetail(id){
+  const r=db.contacts.find(x=>x.id===id);if(!r)return;
+  const projects=db.projects.filter(p=>p.extContactId===id);
+  document.getElementById('contact-detail-content').innerHTML=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem">
+      <div><div class="detail-name">${r.firstName} ${r.lastName}</div><div class="detail-sub">${r.title||''}${r.partnerId?' · <a onclick="showPartnerDetail('+r.partnerId+')">'+partnerName(r.partnerId)+'</a>':''}</div></div>
+      <button class="btn btn-secondary" onclick="openModal('contact',${id})">Edit contact</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-main">
+        <div class="card"><div class="card-title">Contact info</div><div class="field-grid">
+          <div class="field-row"><div class="field-label">Email</div><div class="field-value">${r.email?`<a href="mailto:${r.email}">${r.email}</a>`:'—'}</div></div>
+          <div class="field-row"><div class="field-label">Phone</div><div class="field-value">${r.phone||'—'}</div></div>
+          <div class="field-row"><div class="field-label">Partner org</div><div class="field-value"><a onclick="showPartnerDetail(${r.partnerId})">${partnerName(r.partnerId)}</a></div></div>
+          <div class="field-row"><div class="field-label">Main POC</div><div class="field-value">${r.isPOC?'Yes':'No'}</div></div>
+        </div></div>
+        <div class="card"><div class="card-title">Projects</div>
+          ${projects.length?projects.map(p=>`<div class="related-item"><span class="related-name" onclick="showProjectDetail(${p.id})">${p.name}</span>${badge(p.status)}</div>`).join(''):'<div style="color:var(--text3);font-size:13px">No projects linked.</div>'}
+        </div>
+      </div>
+      <div class="detail-side">
+        <div class="card"><div class="card-title">Notes</div>
+          <div id="contact-notes-${id}">${renderNotes(r.notes||[])}</div>
+          <div class="note-add"><textarea id="contact-note-input-${id}" placeholder="Add a note..."></textarea><button class="btn btn-primary" style="height:60px" onclick="addNote('contact',${id})">Add</button></div>
+        </div>
+      </div>
+    </div>`;
+  document.querySelector('#page-contact-detail .detail-back').onclick=()=>showPage('contacts');
+  showPage('contact-detail');
+}
+
+function showProjectDetail(id){
+  const r=db.projects.find(x=>x.id===id);if(!r)return;
+  const children=db.projects.filter(p=>p.parentId===id);
+  const parent=r.parentId?db.projects.find(p=>p.id===r.parentId):null;
+  document.getElementById('project-detail-content').innerHTML=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:1.5rem">
+      <div><div class="detail-name">${r.name}</div><div class="detail-sub" style="display:flex;gap:6px;margin-top:4px">${badge(r.type)}${badge(r.status)}</div></div>
+      <button class="btn btn-secondary" onclick="openModal('project',${id})">Edit project</button>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-main">
+        <div class="card"><div class="card-title">Project details</div><div class="field-grid">
+          <div class="field-row"><div class="field-label">Partner</div><div class="field-value"><a onclick="showPartnerDetail(${r.partnerId})">${partnerName(r.partnerId)}</a></div></div>
+          <div class="field-row"><div class="field-label">External contact</div><div class="field-value">${r.extContactId?`<a onclick="showContactDetail(${r.extContactId})">${contactName(r.extContactId)}</a>`:'—'}</div></div>
+          <div class="field-row"><div class="field-label">Internal lead</div><div class="field-value">${r.internalLeadId?teamName(r.internalLeadId):'—'}</div></div>
+          <div class="field-row"><div class="field-label">Due date</div><div class="field-value">${fmt(r.dueDate)||'—'}</div></div>
+          ${r.link?`<div class="field-row" style="grid-column:1/-1"><div class="field-label">Link</div><div class="field-value"><a href="${r.link}" target="_blank">${r.link}</a></div></div>`:''}
+          ${parent?`<div class="field-row" style="grid-column:1/-1"><div class="field-label">Parent project</div><div class="field-value"><a onclick="showProjectDetail(${parent.id})">${parent.name}</a></div></div>`:''}
+          ${r.teamIds&&r.teamIds.length?`<div class="field-row" style="grid-column:1/-1"><div class="field-label">Team</div><div class="field-value">${r.teamIds.map(tid=>teamName(tid)).join(', ')}</div></div>`:''}
+        </div></div>
+        ${children.length?`<div class="card"><div class="card-title">Related projects</div>${children.map(c=>`<div class="related-item"><span class="related-name" onclick="showProjectDetail(${c.id})">${c.name}</span>${badge(c.status)}</div>`).join('')}</div>`:''}
+      </div>
+      <div class="detail-side">
+        <div class="card"><div class="card-title">Notes &amp; updates</div>
+          <div id="project-notes-${id}">${renderNotes(r.notes||[])}</div>
+          <div class="note-add"><textarea id="project-note-input-${id}" placeholder="Add a note..."></textarea><button class="btn btn-primary" style="height:60px" onclick="addNote('project',${id})">Add</button></div>
+        </div>
+      </div>
+    </div>`;
+  document.querySelector('#page-project-detail .detail-back').onclick=()=>showPage('projects');
+  showPage('project-detail');
+}
+
+// ── Modals ─────────────────────────────────────────────────────────────────
+function openModal(type,id,prefill={}){
+  const bg=document.getElementById('modal-bg'),mc=document.getElementById('modal-content');
+  bg.classList.add('open');
+  const arr=type==='partner'?db.partners:type==='contact'?db.contacts:type==='project'?db.projects:type==='funding'?db.funding:db.team;
+  const v=id?arr.find(r=>r.id===id)||{}:{...prefill};
+  const del=id?`<button class="btn-danger" onclick="deleteRecord('${type}',${id})">Delete</button>`:'';
+  if(type==='partner'){
+    mc.innerHTML=`<div class="modal-title">${id?'Edit partner':'Add partner'}</div>
+    <div class="form-row"><label>Name</label><input id="f-name" value="${v.name||''}"></div>
+    <div class="form-2col">
+      <div class="form-row"><label>Type</label><select id="f-type">${['Federal','State','Corporate','Private','Alumni - Individual','Alumni - Institutional','Other'].map(t=>`<option ${v.type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="form-row"><label>Status</label><select id="f-status">${['Active','Prospect','Inactive'].map(t=>`<option ${v.status===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-row"><label>Website</label><input id="f-website" value="${v.website||''}" placeholder="https://"></div>
+    <div class="form-row"><label>Description / notes</label><textarea id="f-otherDesc">${v.otherDesc||''}</textarea></div>
+    <div class="modal-actions"><div class="modal-actions-left">${del}</div><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRecord('partner',${id||'null'})">Save</button></div>`;
+  } else if(type==='contact'){
+    mc.innerHTML=`<div class="modal-title">${id?'Edit contact':'Add contact'}</div>
+    <div class="form-2col"><div class="form-row"><label>First name</label><input id="f-firstName" value="${v.firstName||''}"></div><div class="form-row"><label>Last name</label><input id="f-lastName" value="${v.lastName||''}"></div></div>
+    <div class="form-2col"><div class="form-row"><label>Title</label><input id="f-title" value="${v.title||''}"></div><div class="form-row"><label>Partner org</label><select id="f-partnerId"><option value="">— Select —</option>${partnerOptions(v.partnerId)}</select></div></div>
+    <div class="form-2col"><div class="form-row"><label>Email</label><input id="f-email" value="${v.email||''}"></div><div class="form-row"><label>Phone</label><input id="f-phone" value="${v.phone||''}"></div></div>
+    <div class="form-row"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="f-isPOC" ${v.isPOC?'checked':''} style="width:auto"> Main point of contact for this partner</label></div>
+    <div class="modal-actions"><div class="modal-actions-left">${del}</div><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRecord('contact',${id||'null'})">Save</button></div>`;
+  } else if(type==='project'){
+    mc.innerHTML=`<div class="modal-title">${id?'Edit project':'Add project'}</div>
+    <div class="form-row"><label>Project name</label><input id="f-name" value="${v.name||''}"></div>
+    <div class="form-2col"><div class="form-row"><label>Type</label><select id="f-type">${['Grant Application','New Build','Redevelopment','Other'].map(t=>`<option ${v.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="form-row"><label>Status</label><select id="f-status">${['Planning','In Progress','Active','Complete','On Hold'].map(t=>`<option ${v.status===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
+    <div class="form-2col"><div class="form-row"><label>Partner org</label><select id="f-partnerId"><option value="">— Select —</option>${partnerOptions(v.partnerId)}</select></div><div class="form-row"><label>External contact</label><select id="f-extContactId"><option value="">— Select —</option>${contactOptions(v.extContactId)}</select></div></div>
+    <div class="form-2col"><div class="form-row"><label>Internal lead</label><select id="f-internalLeadId"><option value="">— Select —</option>${teamOptions([v.internalLeadId])}</select></div><div class="form-row"><label>Due date</label><input id="f-dueDate" type="date" value="${v.dueDate||''}"></div></div>
+    <div class="form-row"><label>Team members (hold Ctrl/Cmd to select multiple)</label><select id="f-teamIds" multiple style="height:80px">${teamOptions(v.teamIds||[])}</select></div>
+    <div class="form-row"><label>Link</label><input id="f-link" value="${v.link||''}" placeholder="https://"></div>
+    <div class="form-row"><label>Parent project</label><select id="f-parentId"><option value="">— None —</option>${projectOptions(v.parentId,id)}</select></div>
+    <div class="modal-actions"><div class="modal-actions-left">${del}</div><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRecord('project',${id||'null'})">Save</button></div>`;
+  } else if(type==='funding'){
+    mc.innerHTML=`<div class="modal-title">${id?'Edit funding opportunity':'Add funding opportunity'}</div>
+    <div class="form-row"><label>Name</label><input id="f-name" value="${v.name||''}"></div>
+    <div class="form-2col"><div class="form-row"><label>Partner</label><select id="f-partnerId"><option value="">— Select —</option>${partnerOptions(v.partnerId)}</select></div><div class="form-row"><label>Contact</label><select id="f-contactId"><option value="">— Select —</option>${contactOptions(v.contactId)}</select></div></div>
+    <div class="form-2col"><div class="form-row"><label>Amount ($)</label><input id="f-amount" type="number" value="${v.amount||''}"></div><div class="form-row"><label>Deadline</label><input id="f-deadline" type="date" value="${v.deadline||''}"></div></div>
+    <div class="form-2col"><div class="form-row"><label>Status</label><select id="f-status">${['Active','Pending','Prospect','Closed'].map(t=>`<option ${v.status===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="form-row"><label>Linked project</label><select id="f-projectId"><option value="">— None —</option>${projectOptions(v.projectId)}</select></div></div>
+    <div class="form-row"><label>Notes</label><textarea id="f-notes">${v.notes||''}</textarea></div>
+    <div class="modal-actions"><div class="modal-actions-left">${del}</div><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRecord('funding',${id||'null'})">Save</button></div>`;
+  } else if(type==='team'){
+    mc.innerHTML=`<div class="modal-title">${id?'Edit team member':'Add team member'}</div>
+    <div class="form-2col"><div class="form-row"><label>First name</label><input id="f-firstName" value="${v.firstName||''}"></div><div class="form-row"><label>Last name</label><input id="f-lastName" value="${v.lastName||''}"></div></div>
+    <div class="form-2col"><div class="form-row"><label>Title</label><input id="f-title" value="${v.title||''}"></div><div class="form-row"><label>Email</label><input id="f-email" value="${v.email||''}"></div></div>
+    <div class="form-row"><label>Phone</label><input id="f-phone" value="${v.phone||''}"></div>
+    <div class="modal-actions"><div class="modal-actions-left">${del}</div><button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveRecord('team',${id||'null'})">Save</button></div>`;
+  }
+}
+
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');}
+
+function saveRecord(type,id){
+  const g=x=>document.getElementById(x);
+  const arr=type==='partner'?db.partners:type==='contact'?db.contacts:type==='project'?db.projects:type==='funding'?db.funding:db.team;
+  let rec={};
+  if(type==='partner') rec={name:g('f-name').value.trim(),type:g('f-type').value,status:g('f-status').value,website:g('f-website').value.trim(),otherDesc:g('f-otherDesc').value.trim()};
+  else if(type==='contact') rec={firstName:g('f-firstName').value.trim(),lastName:g('f-lastName').value.trim(),title:g('f-title').value.trim(),partnerId:+g('f-partnerId').value||null,email:g('f-email').value.trim(),phone:g('f-phone').value.trim(),isPOC:g('f-isPOC').checked};
+  else if(type==='project'){const ts=g('f-teamIds');const tids=[...ts.selectedOptions].map(o=>+o.value).filter(Boolean);rec={name:g('f-name').value.trim(),type:g('f-type').value,status:g('f-status').value,partnerId:+g('f-partnerId').value||null,extContactId:+g('f-extContactId').value||null,internalLeadId:+g('f-internalLeadId').value||null,dueDate:g('f-dueDate').value,teamIds:tids,link:g('f-link').value.trim(),parentId:+g('f-parentId').value||null};}
+  else if(type==='funding') rec={name:g('f-name').value.trim(),partnerId:+g('f-partnerId').value||null,contactId:+g('f-contactId').value||null,amount:+g('f-amount').value||0,deadline:g('f-deadline').value,status:g('f-status').value,projectId:+g('f-projectId').value||null,notes:g('f-notes').value.trim()};
+  else if(type==='team') rec={firstName:g('f-firstName').value.trim(),lastName:g('f-lastName').value.trim(),title:g('f-title').value.trim(),email:g('f-email').value.trim(),phone:g('f-phone').value.trim()};
+  if(id){const i=arr.findIndex(r=>r.id===id);if(i>=0){rec.id=id;rec.notes=arr[i].notes||[];arr[i]={...arr[i],...rec};}}
+  else{rec.id=nextId();rec.notes=[];arr.push(rec);}
+  closeModal();renderAll();scheduleSave();
+}
+
+function deleteRecord(type,id){
+  if(!confirm('Delete this record? This cannot be undone.'))return;
+  const arr=type==='partner'?db.partners:type==='contact'?db.contacts:type==='project'?db.projects:type==='funding'?db.funding:db.team;
+  const i=arr.findIndex(r=>r.id===id);if(i>=0)arr.splice(i,1);
+  closeModal();renderAll();scheduleSave();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+if(CLIENT_ID){window.addEventListener('load',()=>{if(gsiReady)initAuth();});}
+</script>
+</body>
+</html>
